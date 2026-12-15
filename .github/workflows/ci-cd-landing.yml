@@ -80,5 +80,3 @@ jobs:
             cd ~/desplegar/
             docker pull docker pull ghcr.io/edvwq/ci-cd-cuartob:1.0.0
             docker stack deploy -c stack.yml cuartob
-
-      
