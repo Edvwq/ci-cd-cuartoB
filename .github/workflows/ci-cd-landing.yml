@@ -54,5 +54,17 @@ jobs:
           source: "Dockerfile,stack.yml"
           target: "/home/${{ secrets.VPS_USER || secrets.VPS_USERS }}/desplegar"
 
+      - name: Desplegadndo los servicios
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER || secrets.VPS_USERS }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: ${{ secrets.VPS_SSH_PORT || secrets.VPS_HOST_IP || 22 }}
+          script: |
+            echo "Desplegando servicios"
+            cd ~/desplegar/
+            docker pull docker pull ghcr.io/edvwq/ci-cd-cuartob:1.0.0
+            docker stack deploy -c stack.yml cuartob
 
       
