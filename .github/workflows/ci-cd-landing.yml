@@ -37,21 +37,22 @@ jobs:
         uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERS }}
+          username: ${{ secrets.VPS_USER }}
           password: ${{ secrets.VPS_PASSWORD }}
-          port: 22
+          port: ${{ secrets.VPS_SSH_PORT || 22 }}
           script: |
-            echo "✅ Conexión exitosa desde GitHub Actions"
+            echo "Conexion exitosa desde GitHub Actions"
             ls
-      - name: Pasar archivos al servidopr via scp
+
+      - name: Pasar archivos al servidor via scp
         uses: appleboy/scp-action@v1
         with:
-          host: ${{secrets.VPS_HOST}}
-          username: ${{secrets.VPS_USER}}
-          password: ${{secrets.PASSWOR_USER}}
-          port: ${{secrets.VPS_SSH_PORT}}
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: ${{ secrets.VPS_SSH_PORT || 22 }}
           source: "Dockerfile,stack.yml"
-          target: "/home/${{secrets.VPS_USER}}/desplegar"
+          target: "/home/${{ secrets.VPS_USER }}/desplegar"
 
 
       
