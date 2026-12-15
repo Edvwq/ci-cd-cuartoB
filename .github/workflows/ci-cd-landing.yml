@@ -33,7 +33,7 @@ jobs:
       - name: Subir la imagen
         run: docker push ghcr.io/edvwq/ci-cd-cuartob:1.0.0
 
-      - name: Probar conexion ssh
+      - name: Preparar directorio en VPS
         uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -41,8 +41,8 @@ jobs:
           password: ${{ secrets.VPS_PASSWORD }}
           port: ${{ secrets.VPS_SSH_PORT || secrets.VPS_HOST_IP || 22 }}
           script: |
-            echo "Conexion exitosa desde GitHub Actions"
-            ls
+            mkdir -p /home/${{ secrets.VPS_USER || secrets.VPS_USERS }}/desplegar
+            echo "Directorio listo"
 
       - name: Pasar archivos al servidor via scp
         uses: appleboy/scp-action@v1
@@ -51,8 +51,22 @@ jobs:
           username: ${{ secrets.VPS_USER || secrets.VPS_USERS }}
           password: ${{ secrets.VPS_PASSWORD }}
           port: ${{ secrets.VPS_SSH_PORT || secrets.VPS_HOST_IP || 22 }}
-          source: "Dockerfile,stack.yml"
+          source: "Dockerfile,stack.yml,app.py,requirements.txt"
           target: "/home/${{ secrets.VPS_USER || secrets.VPS_USERS }}/desplegar"
+
+      - name: Desplegar servicios
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER || secrets.VPS_USERS }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: ${{ secrets.VPS_SSH_PORT || secrets.VPS_HOST_IP || 22 }}
+          script: |
+            cd /home/${{ secrets.VPS_USER || secrets.VPS_USERS }}/desplegar
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker pull ghcr.io/edvwq/ci-cd-cuartob:1.0.0
+            docker stack deploy -c stack.yml david --with-registry-auth
+            docker stack services david
 
       - name: Desplegadndo los servicios
         uses: appleboy/ssh-action@v1
