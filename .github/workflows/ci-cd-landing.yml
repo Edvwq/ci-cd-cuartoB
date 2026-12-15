@@ -51,7 +51,7 @@ jobs:
           username: ${{ secrets.VPS_USER || secrets.VPS_USERS }}
           password: ${{ secrets.VPS_PASSWORD }}
           port: ${{ secrets.VPS_SSH_PORT || secrets.VPS_HOST_IP || 22 }}
-          source: "Dockerfile,stack.yml,app.py,requirements.txt"
+          source: "stack.yml"
           target: "/home/${{ secrets.VPS_USER || secrets.VPS_USERS }}/desplegar"
 
       - name: Desplegar servicios
@@ -65,17 +65,5 @@ jobs:
             cd /home/${{ secrets.VPS_USER || secrets.VPS_USERS }}/desplegar
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             docker pull ghcr.io/edvwq/ci-cd-cuartob:1.0.0
-
-
-      - name: Desplegadndo los servicios
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER || secrets.VPS_USERS }}
-          password: ${{ secrets.VPS_PASSWORD }}
-          port: ${{ secrets.VPS_SSH_PORT || secrets.VPS_HOST_IP || 22 }}
-          script: |
-            echo "Desplegando servicios"
-            cd ~/desplegar/
-            docker pull docker pull ghcr.io/edvwq/ci-cd-cuartob:1.0.0
-            docker stack deploy -c stack.yml cuartob
+            docker stack deploy -c stack.yml david --with-registry-auth
+            docker stack services david
